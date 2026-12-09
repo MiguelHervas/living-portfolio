@@ -1,0 +1,117 @@
+{
+  "name": "Utility - Read Repository Files",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "paths"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "deb67c69-dacc-475c-b02d-2c2d697142b2",
+      "name": "Receive File Paths"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Build Read Query\n// Builds one GitHub GraphQL query that reads several files of the website repository.\n// The paths go in as variables, never inside the query text.\n\nconst OWNER = 'YOUR_GITHUB_OWNER';\nconst REPOSITORY = 'YOUR_SITE_REPOSITORY';\nconst BRANCH = 'main'; // change it if your default branch has another name\n\nconst request = $input.first().json;\nconst pathsText = typeof request.paths === 'string' ? request.paths : '';\n\nconst paths = [];\nfor (const path of pathsText.split(',')) {\n  const cleanPath = path.trim();\n  if (cleanPath !== '') {\n    paths.push(cleanPath);\n  }\n}\nif (paths.length === 0) {\n  throw new Error('Build Read Query: no paths given');\n}\n\n// Only files inside the content folder may be read\nfor (const path of paths) {\n  if (!path.startsWith('src/content/') || path.includes('..')) {\n    throw new Error('Build Read Query: path not allowed: ' + path);\n  }\n}\n\nconst variables = {};\nconst declarations = [];\nconst fields = [];\nfor (let i = 0; i < paths.length; i++) {\n  variables['e' + i] = BRANCH + ':' + paths[i];\n  declarations.push('$e' + i + ': String!');\n  fields.push('f' + i + ': object(expression: $e' + i + ') { ... on Blob { text } }');\n}\n\nconst query =\n  'query(' + declarations.join(', ') + ') { ' +\n  'repository(owner: \"' + OWNER + '\", name: \"' + REPOSITORY + '\") { ' +\n  fields.join(' ') +\n  ' } }';\n\nreturn [{ json: { query: query, variables: variables, paths: paths } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "d676d451-f169-4ac8-8a5c-b001f8fb1ebf",
+      "name": "Build Read Query"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.github.com/graphql",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { query: $json.query, variables: $json.variables } }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        448,
+        0
+      ],
+      "id": "b07a851c-3ccd-4d97-9283-3b400df8f8f8",
+      "name": "Read Files From GitHub",
+      "credentials": {
+        "githubApi": {
+          "name": "GitHub API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Shape File List\n// Turns the GitHub answer into one item per requested file.\n// exists is false when the file is not in the repository.\n\nconst answer = $input.first().json;\nconst paths = $('Build Read Query').first().json.paths;\n\n// GitHub answers \"200 OK\" even when the query failed, so errors are checked here\nif (answer.errors) {\n  throw new Error('Shape File List: GitHub returned an error: ' + JSON.stringify(answer.errors));\n}\nif (!answer.data || !answer.data.repository) {\n  throw new Error('Shape File List: no repository in the answer (check the token and the repository name)');\n}\n\nconst repository = answer.data.repository;\nconst results = [];\nfor (let i = 0; i < paths.length; i++) {\n  const entry = repository['f' + i];\n  const exists = entry !== null && entry !== undefined && typeof entry.text === 'string';\n  results.push({\n    json: {\n      path: paths[i],\n      exists: exists,\n      content: exists ? entry.text : ''\n    }\n  });\n}\nreturn results;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        0
+      ],
+      "id": "f4d19500-11bb-474f-97bb-80ab133ee116",
+      "name": "Shape File List"
+    }
+  ],
+  "connections": {
+    "Receive File Paths": {
+      "main": [
+        [
+          {
+            "node": "Build Read Query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Read Query": {
+      "main": [
+        [
+          {
+            "node": "Read Files From GitHub",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Files From GitHub": {
+      "main": [
+        [
+          {
+            "node": "Shape File List",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true,
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner"
+  }
+}

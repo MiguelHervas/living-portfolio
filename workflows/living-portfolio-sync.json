@@ -90,8 +90,8 @@
             },
             {
               "id": "78e64a73-3af4-429e-923d-fbeadbc165f1",
-              "name": "wordpressId",
-              "value": "={{ $json.wordpressId }}",
+              "name": "slug",
+              "value": "={{ $json.slug }}",
               "type": "string"
             }
           ]
@@ -118,9 +118,9 @@
           ]
         },
         "resolve": "mix",
-        "exceptWhenMix": "wordpressId",
+        "exceptWhenMix": "slug",
         "options": {
-          "skipFields": "wordpressId,partIds"
+          "skipFields": "slug,partIds"
         }
       },
       "type": "n8n-nodes-base.compareDatasets",
@@ -136,7 +136,7 @@
       "parameters": {
         "workflowId": {
           "__rl": true,
-          "value": "RT23SC13uSN3165z",
+          "value": "",
           "mode": "list",
           "cachedResultName": "Living Portfolio - Process Project"
         },
@@ -144,10 +144,10 @@
           "mappingMode": "defineBelow",
           "value": {
             "workflowId": "={{ $json.workflowId }}",
-            "wordpressId": "={{ $json.wordpressId }}",
             "name": "={{ $json.name }}",
             "lastUpdatedAt": "={{ $json.lastUpdatedAt }}",
-            "partIds": "={{ $json.partIds }}"
+            "partIds": "={{ $json.partIds }}",
+            "slug": "={{ $json.slug }}"
           },
           "matchingColumns": [
             "workflowId"
@@ -156,16 +156,6 @@
             {
               "id": "workflowId",
               "displayName": "workflowId",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true,
-              "type": "string",
-              "removed": false
-            },
-            {
-              "id": "wordpressId",
-              "displayName": "wordpressId",
               "required": false,
               "defaultMatch": false,
               "display": true,
@@ -196,6 +186,16 @@
             {
               "id": "partIds",
               "displayName": "partIds",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "slug",
+              "displayName": "slug",
               "required": false,
               "defaultMatch": false,
               "display": true,
@@ -224,7 +224,7 @@
       "parameters": {
         "workflowId": {
           "__rl": true,
-          "value": "RT23SC13uSN3165z",
+          "value": "",
           "mode": "list",
           "cachedResultName": "Living Portfolio - Process Project"
         },
@@ -232,10 +232,10 @@
           "mappingMode": "defineBelow",
           "value": {
             "workflowId": "={{ $json.workflowId }}",
-            "wordpressId": "={{ $json.wordpressId }}",
             "name": "={{ $json.name }}",
             "lastUpdatedAt": "={{ $json.lastUpdatedAt }}",
-            "partIds": "={{ $json.partIds }}"
+            "partIds": "={{ $json.partIds }}",
+            "slug": "={{ $json.slug }}"
           },
           "matchingColumns": [
             "workflowId"
@@ -259,7 +259,7 @@
               "display": true,
               "canBeUsedToMatch": true,
               "type": "string",
-              "removed": false
+              "removed": true
             },
             {
               "id": "name",
@@ -290,6 +290,16 @@
               "canBeUsedToMatch": true,
               "type": "string",
               "removed": false
+            },
+            {
+              "id": "slug",
+              "displayName": "slug",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             }
           ],
           "attemptToConvertTypes": false,
@@ -312,7 +322,7 @@
       "parameters": {
         "workflowId": {
           "__rl": true,
-          "value": "reAnCEs7tWc9G5VP",
+          "value": "",
           "mode": "list",
           "cachedResultName": "Living Portfolio - Unpublish"
         },
@@ -320,9 +330,9 @@
           "mappingMode": "defineBelow",
           "value": {
             "workflowId": "={{ $json.workflowId }}",
-            "wordpressId": "={{ $json.wordpressId }}",
             "name": "={{ $json.name }}",
-            "lastUpdatedAt": "={{ $json.lastUpdatedAt }}"
+            "lastUpdatedAt": "={{ $json.lastUpdatedAt }}",
+            "slug": "={{ $json.slug }}"
           },
           "matchingColumns": [],
           "schema": [
@@ -344,7 +354,7 @@
               "display": true,
               "canBeUsedToMatch": true,
               "type": "string",
-              "removed": false
+              "removed": true
             },
             {
               "id": "name",
@@ -359,6 +369,16 @@
             {
               "id": "lastUpdatedAt",
               "displayName": "lastUpdatedAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "slug",
+              "displayName": "slug",
               "required": false,
               "defaultMatch": false,
               "display": true,
@@ -385,190 +405,10 @@
     },
     {
       "parameters": {
-        "operation": "update",
-        "dataTableId": {
-          "__rl": true,
-          "value": "iKWIUgIUp5LB98GP",
-          "mode": "list",
-          "cachedResultName": "Living Portfolio Publicated Workflows"
-        },
-        "filters": {
-          "conditions": [
-            {
-              "keyName": "workflowId",
-              "keyValue": "={{ $json.workflowId }}"
-            }
-          ]
-        },
-        "columns": {
-          "mappingMode": "defineBelow",
-          "value": {
-            "lastUpdatedAt": "={{ $json.lastUpdatedAt }}",
-            "name": "={{ $json.name }}",
-            "status": "={{ $json.status }}"
-          },
-          "matchingColumns": [],
-          "schema": [
-            {
-              "id": "workflowId",
-              "displayName": "workflowId",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "readOnly": false,
-              "removed": true
-            },
-            {
-              "id": "wordpressId",
-              "displayName": "wordpressId",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "readOnly": false,
-              "removed": true
-            },
-            {
-              "id": "lastUpdatedAt",
-              "displayName": "lastUpdatedAt",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "dateTime",
-              "readOnly": false,
-              "removed": false
-            },
-            {
-              "id": "status",
-              "displayName": "status",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "readOnly": false,
-              "removed": false
-            },
-            {
-              "id": "name",
-              "displayName": "name",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "readOnly": false,
-              "removed": false
-            }
-          ],
-          "attemptToConvertTypes": false,
-          "convertFieldsToString": false
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.dataTable",
-      "typeVersion": 1.1,
-      "position": [
-        1568,
-        240
-      ],
-      "id": "ec5373f6-3998-4e25-b0fd-ffeed4d3920b",
-      "name": "Update Row"
-    },
-    {
-      "parameters": {
-        "operation": "update",
-        "dataTableId": {
-          "__rl": true,
-          "value": "iKWIUgIUp5LB98GP",
-          "mode": "list",
-          "cachedResultName": "Living Portfolio Publicated Workflows"
-        },
-        "filters": {
-          "conditions": [
-            {
-              "keyName": "workflowId",
-              "keyValue": "={{ $json.workflowId }}"
-            }
-          ]
-        },
-        "columns": {
-          "mappingMode": "defineBelow",
-          "value": {
-            "status": "={{ $json.status }}"
-          },
-          "matchingColumns": [],
-          "schema": [
-            {
-              "id": "workflowId",
-              "displayName": "workflowId",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "readOnly": false,
-              "removed": true
-            },
-            {
-              "id": "wordpressId",
-              "displayName": "wordpressId",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "readOnly": false,
-              "removed": true
-            },
-            {
-              "id": "lastUpdatedAt",
-              "displayName": "lastUpdatedAt",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "dateTime",
-              "readOnly": false,
-              "removed": true
-            },
-            {
-              "id": "status",
-              "displayName": "status",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "readOnly": false,
-              "removed": false
-            },
-            {
-              "id": "name",
-              "displayName": "name",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "readOnly": false,
-              "removed": true
-            }
-          ],
-          "attemptToConvertTypes": false,
-          "convertFieldsToString": false
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.dataTable",
-      "typeVersion": 1.1,
-      "position": [
-        1568,
-        432
-      ],
-      "id": "3cce8fdb-c907-4be9-a86d-1e29d1dd3762",
-      "name": "Mark Row Unpublished"
-    },
-    {
-      "parameters": {
         "operation": "get",
         "dataTableId": {
           "__rl": true,
-          "value": "iKWIUgIUp5LB98GP",
+          "value": "",
           "mode": "list",
           "cachedResultName": "Living Portfolio Publicated Workflows"
         }
@@ -585,7 +425,7 @@
     },
     {
       "parameters": {
-        "content": "## Living Portfolio - Sync\n\nGitHub: https://github.com/Prolegomeno/living-portfolio\n\nKeeps the portfolio in step with n8n.\n\n1. Lists every workflow tagged Portfolio.\n2. Finds each one's family: the sub-workflows it calls that are tagged Portfolio Part.\n3. Compares them with the table of published projects.\n4. Sends every new, changed or removed project to its own workflow. Process Project writes and publishes the page. Unpublish hides it.\n5. Saves the result in the table.\n\nNo human step. If one project fails, it is skipped and tried again on the next run, and the error workflow sends an email.",
+        "content": "## Living Portfolio - Sync\n\nKeeps the portfolio website in step with n8n.\n\n1. Lists every workflow tagged Portfolio.\n2. Finds each one's family: the sub-workflows it calls that are tagged Portfolio Part.\n3. Compares them with the table of known projects.\n4. Sends every new, changed or removed project to its own workflow. Process Project prepares the page files (English, Spanish and the diagram). Unpublish turns the pages into drafts.\n5. Puts all the files of the run in ONE commit to the website repository. Nothing to commit, no commit.\n6. Only after the commit worked, saves the results in the table.\n\nNo human step. If one project fails, it is skipped and tried again on the next run. If the commit fails, nothing is saved and the whole run is tried again. The error workflow sends an email.\n\nRuns every six hours, or manually.\n\nGitHub: https://github.com/MiguelHervas/living-portfolio",
         "height": 288,
         "width": 1088,
         "color": "#136B81"
@@ -644,99 +484,6 @@
     },
     {
       "parameters": {
-        "operation": "upsert",
-        "dataTableId": {
-          "__rl": true,
-          "value": "iKWIUgIUp5LB98GP",
-          "mode": "list",
-          "cachedResultName": "Living Portfolio Publicated Workflows"
-        },
-        "filters": {
-          "conditions": [
-            {
-              "keyName": "workflowId",
-              "keyValue": "={{ $json.workflowId }}"
-            }
-          ]
-        },
-        "columns": {
-          "mappingMode": "defineBelow",
-          "value": {
-            "workflowId": "={{ $json.workflowId }}",
-            "status": "={{ $json.status }}",
-            "lastUpdatedAt": "={{ $json.lastUpdatedAt }}",
-            "wordpressId": "={{ $json.wordpressId }}",
-            "name": "={{ $json.name }}"
-          },
-          "matchingColumns": [],
-          "schema": [
-            {
-              "id": "workflowId",
-              "displayName": "workflowId",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "readOnly": false,
-              "removed": false
-            },
-            {
-              "id": "wordpressId",
-              "displayName": "wordpressId",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "readOnly": false,
-              "removed": false
-            },
-            {
-              "id": "lastUpdatedAt",
-              "displayName": "lastUpdatedAt",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "dateTime",
-              "readOnly": false,
-              "removed": false
-            },
-            {
-              "id": "status",
-              "displayName": "status",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "readOnly": false,
-              "removed": false
-            },
-            {
-              "id": "name",
-              "displayName": "name",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "readOnly": false,
-              "removed": false
-            }
-          ],
-          "attemptToConvertTypes": false,
-          "convertFieldsToString": false
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.dataTable",
-      "typeVersion": 1.1,
-      "position": [
-        1568,
-        -144
-      ],
-      "id": "63676eae-0f4f-4f5d-82a0-faa8e3996d6a",
-      "name": "Save Row"
-    },
-    {
-      "parameters": {
         "filters": {
           "tags": "Portfolio Part"
         },
@@ -770,7 +517,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Find Workflow Families\n// Mode: Run Once for All Items\n// Input: the workflows tagged \"Portfolio\" AND the workflows tagged \"Portfolio Part\",\n//        as one list (the output of Combine Workflow Lists).\n//\n// For every project (tagged \"Portfolio\") this finds its family: the sub-workflows it\n// calls, directly or through other sub-workflows, that are tagged \"Portfolio Part\".\n// It also finds the newest update date in the family, so editing a sub-workflow\n// makes the project count as changed.\n//\n// Rule of this node: a sub-workflow is only followed if it is tagged \"Portfolio Part\".\n// An untagged sub-workflow is never opened and never listed.\n// Only five plain values leave this node. Nothing else from the workflows is passed on.\n\nconst PROJECT_TAG = 'Portfolio';\nconst PART_TAG = 'Portfolio Part';\nconst MAX_DEPTH = 3; // a project, its parts, their parts, and their parts\nconst EXECUTE_WORKFLOW_TYPE = 'n8n-nodes-base.executeWorkflow';\n\nfunction hasTag(workflow, tagName) {\n  for (const tag of workflow.tags || []) {\n    const name = typeof tag === 'string' ? tag : tag && tag.name;\n    if (name === tagName) {\n      return true;\n    }\n  }\n  return false;\n}\n\n// Reads the identifier of the workflow that an \"Execute Workflow\" node calls.\n// Returns an empty text when it cannot be known for sure (for example, when it is\n// calculated by an expression, or loaded from a file or a web address).\nfunction readCalledWorkflowId(node) {\n  const params = node.parameters || {};\n\n  if (params.source !== undefined && params.source !== 'database') {\n    return '';\n  }\n\n  let value = params.workflowId;\n  if (value && typeof value === 'object') {\n    value = value.value;\n  }\n  if (typeof value !== 'string' || value === '' || value.startsWith('=')) {\n    return '';\n  }\n  return value;\n}\n\nfunction findCalledWorkflowIds(workflow) {\n  const ids = [];\n  for (const node of workflow.nodes || []) {\n    if (node.type !== EXECUTE_WORKFLOW_TYPE) {\n      continue;\n    }\n    const calledId = readCalledWorkflowId(node);\n    if (calledId !== '' && !ids.includes(calledId)) {\n      ids.push(calledId);\n    }\n  }\n  return ids;\n}\n\nfunction toTime(text) {\n  const time = new Date(text).getTime();\n  if (Number.isNaN(time)) {\n    return 0;\n  }\n  return time;\n}\n\n// 1. Put every workflow in a lookup by identifier (the same workflow can arrive twice)\nconst workflowsById = {};\nfor (const item of $input.all()) {\n  const workflow = item.json;\n  if (typeof workflow.id === 'string' && workflow.id !== '') {\n    workflowsById[workflow.id] = workflow;\n  }\n}\n\n// 2. For every project, walk through its family\nconst results = [];\nfor (const workflow of Object.values(workflowsById)) {\n  if (!hasTag(workflow, PROJECT_TAG)) {\n    continue;\n  }\n\n  const partIds = [];\n  const visited = {};\n  visited[workflow.id] = true;\n\n  let newestText = workflow.updatedAt;\n  let newestTime = toTime(workflow.updatedAt);\n\n  // Each round looks at one level of the family\n  let currentLevel = [workflow];\n  for (let depth = 1; depth <= MAX_DEPTH; depth++) {\n    const nextLevel = [];\n\n    for (const parent of currentLevel) {\n      for (const childId of findCalledWorkflowIds(parent)) {\n        const child = workflowsById[childId];\n        if (visited[childId] === true || !child || !hasTag(child, PART_TAG)) {\n          continue;\n        }\n        visited[childId] = true;\n        partIds.push(childId);\n        nextLevel.push(child);\n\n        if (toTime(child.updatedAt) > newestTime) {\n          newestTime = toTime(child.updatedAt);\n          newestText = child.updatedAt;\n        }\n      }\n    }\n\n    currentLevel = nextLevel;\n  }\n\n  results.push({\n    json: {\n      workflowId: workflow.id,\n      name: workflow.name,\n      lastUpdatedAt: newestText,\n      wordpressId: '',\n      partIds: partIds.join(',')\n    }\n  });\n}\n\nreturn results;"
+        "jsCode": "// Find Workflow Families\n// Mode: Run Once for All Items\n// Input: the workflows tagged \"Portfolio\" AND the workflows tagged \"Portfolio Part\",\n//        as one list (the output of Combine Workflow List).\n//\n// For every project (tagged \"Portfolio\") this finds its family: the sub-workflows it\n// calls, directly or through other sub-workflows, that are tagged \"Portfolio Part\".\n// It also finds the newest update date in the family, so editing a sub-workflow\n// makes the project count as changed.\n//\n// Rule of this node: a sub-workflow is only followed if it is tagged \"Portfolio Part\".\n// An untagged sub-workflow is never opened and never listed.\n// Only five plain values leave this node. Nothing else from the workflows is passed on.\n\nconst PROJECT_TAG = 'Portfolio';\nconst PART_TAG = 'Portfolio Part';\nconst MAX_DEPTH = 3; // a project, its parts, their parts, and their parts\nconst EXECUTE_WORKFLOW_TYPE = 'n8n-nodes-base.executeWorkflow';\n\nfunction hasTag(workflow, tagName) {\n  for (const tag of workflow.tags || []) {\n    const name = typeof tag === 'string' ? tag : tag && tag.name;\n    if (name === tagName) {\n      return true;\n    }\n  }\n  return false;\n}\n\n// Reads the identifier of the workflow that an \"Execute Workflow\" node calls.\n// Returns an empty text when it cannot be known for sure (for example, when it is\n// calculated by an expression, or loaded from a file or a web address).\nfunction readCalledWorkflowId(node) {\n  const params = node.parameters || {};\n\n  if (params.source !== undefined && params.source !== 'database') {\n    return '';\n  }\n\n  let value = params.workflowId;\n  if (value && typeof value === 'object') {\n    value = value.value;\n  }\n  if (typeof value !== 'string' || value === '' || value.startsWith('=')) {\n    return '';\n  }\n  return value;\n}\n\nfunction findCalledWorkflowIds(workflow) {\n  const ids = [];\n  for (const node of workflow.nodes || []) {\n    if (node.type !== EXECUTE_WORKFLOW_TYPE) {\n      continue;\n    }\n    const calledId = readCalledWorkflowId(node);\n    if (calledId !== '' && !ids.includes(calledId)) {\n      ids.push(calledId);\n    }\n  }\n  return ids;\n}\n\nfunction toTime(text) {\n  const time = new Date(text).getTime();\n  if (Number.isNaN(time)) {\n    return 0;\n  }\n  return time;\n}\n\n// 1. Put every workflow in a lookup by identifier (the same workflow can arrive twice)\nconst workflowsById = {};\nfor (const item of $input.all()) {\n  const workflow = item.json;\n  if (typeof workflow.id === 'string' && workflow.id !== '') {\n    workflowsById[workflow.id] = workflow;\n  }\n}\n\n// 2. For every project, walk through its family\nconst results = [];\nfor (const workflow of Object.values(workflowsById)) {\n  if (!hasTag(workflow, PROJECT_TAG)) {\n    continue;\n  }\n\n  const partIds = [];\n  const visited = {};\n  visited[workflow.id] = true;\n\n  let newestText = workflow.updatedAt;\n  let newestTime = toTime(workflow.updatedAt);\n\n  // Each round looks at one level of the family\n  let currentLevel = [workflow];\n  for (let depth = 1; depth <= MAX_DEPTH; depth++) {\n    const nextLevel = [];\n\n    for (const parent of currentLevel) {\n      for (const childId of findCalledWorkflowIds(parent)) {\n        const child = workflowsById[childId];\n        if (visited[childId] === true || !child || !hasTag(child, PART_TAG)) {\n          continue;\n        }\n        visited[childId] = true;\n        partIds.push(childId);\n        nextLevel.push(child);\n\n        if (toTime(child.updatedAt) > newestTime) {\n          newestTime = toTime(child.updatedAt);\n          newestText = child.updatedAt;\n        }\n      }\n    }\n\n    currentLevel = nextLevel;\n  }\n\n  results.push({\n    json: {\n      workflowId: workflow.id,\n      name: workflow.name,\n      lastUpdatedAt: newestText,\n      slug: '', // the live side has no slug yet; the table holds it for existing projects\n      partIds: partIds.join(',')\n    }\n  });\n}\n\nreturn results;"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -811,9 +558,298 @@
       ],
       "id": "56a77609-18fc-4fab-8c25-4d3f6a742617",
       "name": "Start Manually"
+    },
+    {
+      "parameters": {
+        "numberInputs": 3
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1728,
+        208
+      ],
+      "id": "9101dcf4-56cd-4fe9-9ab3-d3f6869ed23d",
+      "name": "Combine Project Results"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Collect Files\n// Mode: Run Once for All Items\n// Input: one item per project from Combine Project Results:\n//   { workflowId, name, lastUpdatedAt, slug, status, files }\n// Output: ONE item with\n//   files:     every file of every project, in one list (for the single commit)\n//   fileCount: how many files there are, so an IF node can skip the commit when it is 0\n//   results:   one small record per project (for the table, written after the commit)\n\nconst ALLOWED_STATUSES = ['prepared', 'unpublished', 'blocked'];\nconst ALLOWED_FOLDER = 'src/content/automations/';\n\nconst files = [];\nconst results = [];\nconst seenPaths = {};\n\nfor (const item of $input.all()) {\n  const project = item.json;\n\n  if (!ALLOWED_STATUSES.includes(project.status)) {\n    throw new Error('Collect Files: unknown status \"' + project.status + '\" for ' + project.workflowId);\n  }\n\n  const projectFiles = project.files || [];\n\n  // A prepared project must bring files and a slug, or it would be marked as published with nothing on the site\n  if (project.status === 'prepared') {\n    if (projectFiles.length === 0) {\n      throw new Error('Collect Files: prepared project without files: ' + project.workflowId);\n    }\n    if (!project.slug) {\n      throw new Error('Collect Files: prepared project without slug: ' + project.workflowId);\n    }\n  }\n\n  for (const file of projectFiles) {\n    // Only the content folder of the website is allowed\n    if (typeof file.path !== 'string' || !file.path.startsWith(ALLOWED_FOLDER) || file.path.includes('..')) {\n      throw new Error('Collect Files: path not allowed: ' + file.path);\n    }\n    if (typeof file.content !== 'string' || file.content === '') {\n      throw new Error('Collect Files: empty content for ' + file.path);\n    }\n    // Two projects writing the same file means a slug collision: stop instead of overwriting\n    if (seenPaths[file.path] === true) {\n      throw new Error('Collect Files: two projects write the same file: ' + file.path);\n    }\n    seenPaths[file.path] = true;\n\n    files.push({ path: file.path, content: file.content });\n  }\n\n  results.push({\n    workflowId: project.workflowId,\n    name: project.name,\n    lastUpdatedAt: project.lastUpdatedAt,\n    slug: project.slug,\n    status: project.status,\n  });\n}\n\nreturn [{ json: { files: files, fileCount: files.length, results: results } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1952,
+        224
+      ],
+      "id": "199ed187-c2a7-4fbf-b299-c5b70e0a2470",
+      "name": "Collect Files"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "9ffd0d2a-ff28-4a30-8596-48d4e888ad2b",
+              "leftValue": "={{ $json.fileCount }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2176,
+        224
+      ],
+      "id": "be67b271-3eca-41a1-b1e3-ddacf979cf6b",
+      "name": "Has Files"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ab2f944f-0e49-456f-8a9b-59457e0bc234",
+              "name": "owner",
+              "value": "YOUR_GITHUB_OWNER",
+              "type": "string"
+            },
+            {
+              "id": "17585fd3-404a-4b95-a724-3978cdb79545",
+              "name": "repository",
+              "value": "YOUR_SITE_REPOSITORY",
+              "type": "string"
+            },
+            {
+              "id": "ec6acb57-072d-4f0d-b61e-4ba373b29816",
+              "name": "branch",
+              "value": "main",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        2400,
+        128
+      ],
+      "id": "579ffdca-9f2d-420d-811c-e5042024a316",
+      "name": "Set Target Repository"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.github.com/graphql",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {\n  query: 'query($owner: String!, $name: String!, $ref: String!) { repository(owner: $owner, name: $name) { ref(qualifiedName: $ref) { id target { oid } } } }',\n  variables: {\n    owner: $json.owner,\n    name: $json.repository,\n    ref: 'refs/heads/' + $json.branch\n  }\n} }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2624,
+        128
+      ],
+      "id": "09b03955-fe7f-4258-a430-154da4b2bfe1",
+      "name": "Get Branch Head",
+      "credentials": {
+        "githubApi": {
+          "name": "GitHub API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Read Head Id\n// Input: the answer of Get Branch Head (GitHub GraphQL).\n// Output: the id (oid) of the last commit of the branch, and the id of the branch itself.\n// GitHub answers 200 even when something is wrong, so the answer is checked here.\n\nconst answer = $input.first().json;\n\nif (answer.errors) {\n  throw new Error('Read Head Id: GitHub returned errors: ' + JSON.stringify(answer.errors));\n}\n\nconst repository = answer.data && answer.data.repository;\nif (!repository) {\n  throw new Error('Read Head Id: repository not found');\n}\n\nconst branch = repository.ref;\nif (!branch || !branch.id || !branch.target || !branch.target.oid) {\n  throw new Error('Read Head Id: branch not found');\n}\n\nreturn [{ json: { branchId: branch.id, headOid: branch.target.oid } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2848,
+        128
+      ],
+      "id": "98dbb34a-9829-47d0-b5bd-3f5983979a4a",
+      "name": "Read Head Id"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Build Commit Request\n// Inputs:\n//   Read Head Id   -> branchId, headOid\n//   Collect Files  -> files, results\n// Output: query and variables for ONE GitHub GraphQL call that commits every file\n// together (createCommitOnBranch).\n\nconst head = $input.first().json;                    // output of Read Head Id\nconst collected = $('Collect Files').first().json;   // files and results\n\nif (!head.branchId || !head.headOid) {\n  throw new Error('Build Commit Request: missing branch id or head id');\n}\nif (!collected.files || collected.files.length === 0) {\n  throw new Error('Build Commit Request: there are no files to commit');\n}\n\n// Plain one-line text for the commit message (project names are free text)\nfunction cleanLine(text) {\n  return String(text || '').replace(/\\s+/g, ' ').trim().slice(0, 80);\n}\n\n// GitHub wants the content of every file encoded in base64\nconst additions = [];\nfor (const file of collected.files) {\n  additions.push({\n    path: file.path,\n    contents: Buffer.from(file.content, 'utf8').toString('base64'),\n  });\n}\n\n// Commit message: a headline and one line per project\nconst lines = [];\nfor (const project of collected.results) {\n  const action = project.status === 'prepared' ? 'published' : project.status;\n  lines.push('- ' + cleanLine(project.name) + ': ' + action);\n}\nconst headline = 'Living Portfolio: sync ' + collected.results.length + ' project(s)';\n\nconst query =\n  'mutation($input: CreateCommitOnBranchInput!) {' +\n  ' createCommitOnBranch(input: $input) { commit { oid url } } }';\n\nconst variables = {\n  input: {\n    branch: { id: head.branchId },\n    expectedHeadOid: head.headOid, // the commit is refused if the branch moved meanwhile\n    message: { headline: headline, body: lines.join('\\n') },\n    fileChanges: { additions: additions },\n  },\n};\n\nreturn [{ json: { query: query, variables: variables } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3072,
+        128
+      ],
+      "id": "b06eae32-ae92-4af8-a23c-866da69bd7ce",
+      "name": "Build Commit Request"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.github.com/graphql",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { query: $json.query, variables: $json.variables } }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        3296,
+        128
+      ],
+      "id": "865fe3d7-19f3-41d2-bafc-4e775afe686f",
+      "name": "Commit Files",
+      "credentials": {
+        "githubApi": {
+          "name": "GitHub API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Confirm Commit\n// Input: the answer of Commit Files (GitHub GraphQL).\n// GitHub answers 200 even when the commit is refused, so the answer is checked here.\n// If anything is wrong the workflow stops, no table row is written,\n// and the next run tries again.\n\nconst answer = $input.first().json;\n\nif (answer.errors) {\n  throw new Error('Confirm Commit: GitHub refused the commit: ' + JSON.stringify(answer.errors));\n}\n\nconst result = answer.data && answer.data.createCommitOnBranch;\nconst commit = result && result.commit;\nif (!commit || !commit.oid) {\n  throw new Error('Confirm Commit: GitHub did not return a commit');\n}\n\nreturn [{ json: { commitOid: commit.oid, commitUrl: commit.url } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3520,
+        128
+      ],
+      "id": "8e243e24-3ecf-42f5-aa0c-1e61815abb8b",
+      "name": "Confirm Commit"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Prepare Rows To Save\n// Runs after the commit succeeded (Confirm Commit), or straight after Has Files\n// when there was nothing to commit (only blocked projects, or pages already hidden).\n// Output: one item per project, ready for the table.\n\nconst results = $('Collect Files').first().json.results;\n\nconst rows = [];\nfor (const project of results) {\n  // \"prepared\" means the files were made; after the commit they are published\n  let status = project.status;\n  if (status === 'prepared') {\n    status = 'published';\n  }\n\n  rows.push({\n    json: {\n      workflowId: project.workflowId,\n      name: project.name,\n      lastUpdatedAt: project.lastUpdatedAt,\n      slug: project.slug,\n      status: status,\n    },\n  });\n}\n\nreturn rows;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3792,
+        240
+      ],
+      "id": "4c20ffbe-2ecb-40ea-96f3-bd5af441aba2",
+      "name": "Prepare Rows To Save"
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list",
+          "cachedResultName": "Living Portfolio Publicated Workflows"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "workflowId",
+              "keyValue": "={{ $json.workflowId }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "={{ $json.status }}",
+            "slug": "={{ $json.slug }}",
+            "lastUpdatedAt": "={{ $json.lastUpdatedAt }}",
+            "name": "={{ $json.name }}",
+            "workflowId": "={{ $json.workflowId }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "workflowId",
+              "displayName": "workflowId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "lastUpdatedAt",
+              "displayName": "lastUpdatedAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "slug",
+              "displayName": "slug",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        4016,
+        240
+      ],
+      "id": "448e5ef7-4126-4383-880b-c73454d0d2cb",
+      "name": "Save Rows"
     }
   ],
-  "pinData": {},
   "connections": {
     "Get Portfolio Workflows": {
       "main": [
@@ -911,7 +947,7 @@
       "main": [
         [
           {
-            "node": "Save Row",
+            "node": "Combine Project Results",
             "type": "main",
             "index": 0
           }
@@ -922,9 +958,9 @@
       "main": [
         [
           {
-            "node": "Update Row",
+            "node": "Combine Project Results",
             "type": "main",
-            "index": 0
+            "index": 1
           }
         ]
       ]
@@ -933,9 +969,9 @@
       "main": [
         [
           {
-            "node": "Mark Row Unpublished",
+            "node": "Combine Project Results",
             "type": "main",
-            "index": 0
+            "index": 2
           }
         ]
       ]
@@ -1036,21 +1072,130 @@
           }
         ]
       ]
+    },
+    "Combine Project Results": {
+      "main": [
+        [
+          {
+            "node": "Collect Files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect Files": {
+      "main": [
+        [
+          {
+            "node": "Has Files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Files": {
+      "main": [
+        [
+          {
+            "node": "Set Target Repository",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare Rows To Save",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Target Repository": {
+      "main": [
+        [
+          {
+            "node": "Get Branch Head",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Branch Head": {
+      "main": [
+        [
+          {
+            "node": "Read Head Id",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Head Id": {
+      "main": [
+        [
+          {
+            "node": "Build Commit Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Commit Request": {
+      "main": [
+        [
+          {
+            "node": "Commit Files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Commit Files": {
+      "main": [
+        [
+          {
+            "node": "Confirm Commit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confirm Commit": {
+      "main": [
+        [
+          {
+            "node": "Prepare Rows To Save",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Rows To Save": {
+      "main": [
+        [
+          {
+            "node": "Save Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
-  "active": false,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate",
     "timeSavedMode": "fixed",
-    "errorWorkflow": "C9D5fDko5sYOnguc",
     "callerPolicy": "workflowsFromSameOwner",
-    "availableInMCP": false
-  },
-  "nodeGroups": [],
-  "tags": [
-    {
-      "name": "Portfolio"
-    }
-  ]
+    "availableInMCP": true
+  }
 }

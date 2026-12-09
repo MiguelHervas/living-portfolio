@@ -1,0 +1,25 @@
+{
+  "name": "Living Portfolio Publicated Workflows",
+  "columns": [
+    {
+      "name": "workflowId",
+      "type": "string"
+    },
+    {
+      "name": "lastUpdatedAt",
+      "type": "date"
+    },
+    {
+      "name": "status",
+      "type": "string"
+    },
+    {
+      "name": "name",
+      "type": "string"
+    },
+    {
+      "name": "slug",
+      "type": "string"
+    }
+  ]
+}

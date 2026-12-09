@@ -14,10 +14,10 @@
     },
     {
       "parameters": {
-        "sendTo": "you@example.com",
-        "subject": "={{ 'Failed: ' + $json.workflow.name }}",
+        "sendTo": "YOUR_EMAIL_ADDRESS",
+        "subject": "=={{ 'Failed: ' + $json.workflow.name }}",
         "emailType": "text",
-        "message": "=Workflow: {{ $json.workflow.name }}\nFailed node: {{ $json.execution.lastNodeExecuted }}\nMessage: {{ $json.execution.error.message }}\nOpen the run: {{ $json.execution.url }}",
+        "message": "=Workflow: {{ $json.workflow.name }} Failed node: {{ $json.execution.lastNodeExecuted }} Message: {{ $json.execution.error.message }} Open the run: {{ $json.execution.url }}",
         "options": {}
       },
       "type": "n8n-nodes-base.gmail",
@@ -35,7 +35,6 @@
       }
     }
   ],
-  "pinData": {},
   "connections": {
     "Receive Failure": {
       "main": [
@@ -49,11 +48,9 @@
       ]
     }
   },
-  "active": false,
   "settings": {
     "executionOrder": "v1",
-    "binaryMode": "separate"
-  },
-  "nodeGroups": [],
-  "tags": []
+    "binaryMode": "separate",
+    "availableInMCP": true
+  }
 }

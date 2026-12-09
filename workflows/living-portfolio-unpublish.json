@@ -3,6 +3,34 @@
   "nodes": [
     {
       "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "workflowId"
+            },
+            {
+              "name": "name"
+            },
+            {
+              "name": "lastUpdatedAt"
+            },
+            {
+              "name": "slug"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -336,
+        48
+      ],
+      "id": "8d114f58-facb-45ce-88cd-001ab0b971fc",
+      "name": "Receive Project Details"
+    },
+    {
+      "parameters": {
         "conditions": {
           "options": {
             "caseSensitive": true,
@@ -12,8 +40,8 @@
           },
           "conditions": [
             {
-              "id": "5153029b-27b0-4b10-994a-57c7a59dcc83",
-              "leftValue": "={{ $json.wordpressId }}",
+              "id": "c88598b5-e90d-4ead-bb2f-ae6413593806",
+              "leftValue": "={{ $json.slug }}",
               "rightValue": "",
               "operator": {
                 "type": "string",
@@ -32,65 +60,127 @@
         -112,
         48
       ],
-      "id": "0a889599-85f3-4fa1-a449-76b1571d7672",
-      "name": "Is Page Saved"
-    },
-    {
-      "parameters": {
-        "resource": "page",
-        "operation": "update",
-        "pageId": "={{ $json.wordpressId }}",
-        "updateFields": {
-          "status": "draft"
-        }
-      },
-      "type": "n8n-nodes-base.wordpress",
-      "typeVersion": 1,
-      "position": [
-        112,
-        -112
-      ],
-      "id": "36becfd5-ec57-4c36-a930-3189b902f6e5",
-      "name": "Hide WordPress Page",
-      "credentials": {
-        "wordpressApi": {
-          "name": "Wordpress account"
-        }
-      }
+      "id": "0fc16a2f-ce58-44ad-a988-9e91c4d0a067",
+      "name": "Has Slug"
     },
     {
       "parameters": {
         "assignments": {
           "assignments": [
             {
-              "id": "31ead555-7f01-4c41-80ab-43a8b68b5664",
+              "id": "4766a999-f803-48fd-9897-abc75510cd30",
+              "name": "paths",
+              "value": "=src/content/automations/en/{{ $json.slug }}.md,src/content/automations/es/{{ $json.slug }}.md",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        112,
+        -48
+      ],
+      "id": "6f50b9a2-ab27-4a32-8939-242249885268",
+      "name": "Build File Paths"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list",
+          "cachedResultName": "Utility - Read Repository Files"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "paths": "={{ $json.paths }}"
+          },
+          "matchingColumns": [
+            "paths"
+          ],
+          "schema": [
+            {
+              "id": "paths",
+              "displayName": "paths",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        336,
+        -48
+      ],
+      "id": "ea6e3147-2cf4-45c0-b5c5-2f3ff4b57c6b",
+      "name": "Read Existing Files"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Flip Draft Flag\n// Input: one item per file from the reader: { path, exists, content }.\n// Sets \"draft: true\" in the frontmatter of each file that exists and is not draft yet.\n// Files that already say draft: true are skipped, so no useless commit is made.\n\n// Sets draft: true inside the frontmatter. Returns null if the text has no frontmatter.\nfunction setDraftTrue(text) {\n  const lines = text.split('\\n');\n\n  // The frontmatter starts on the first line and ends at the next line that is exactly \"---\"\n  if (lines[0].trim() !== '---') {\n    return null;\n  }\n  let endLine = -1;\n  for (let i = 1; i < lines.length; i++) {\n    if (lines[i].trim() === '---') {\n      endLine = i;\n      break;\n    }\n  }\n  if (endLine === -1) {\n    return null;\n  }\n\n  let found = false;\n  for (let i = 1; i < endLine; i++) {\n    if (lines[i].startsWith('draft:')) {\n      lines[i] = 'draft: true';\n      found = true;\n    }\n  }\n\n  // No draft line at all means the default (false), so add one before the closing line\n  if (!found) {\n    lines.splice(endLine, 0, 'draft: true');\n  }\n  return lines.join('\\n');\n}\n\nconst files = [];\nfor (const item of $input.all()) {\n  const file = item.json;\n\n  if (file.exists !== true) {\n    continue; // nothing to unpublish for this language\n  }\n\n  const newContent = setDraftTrue(file.content);\n  if (newContent === null) {\n    throw new Error('Flip Draft Flag: this file has no frontmatter: ' + file.path);\n  }\n  if (newContent === file.content) {\n    continue; // already a draft\n  }\n\n  files.push({ path: file.path, content: newContent });\n}\n\nreturn [{ json: { files: files } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        560,
+        -48
+      ],
+      "id": "fec8cf0d-f8f1-46b6-bde0-7ad2403f8c07",
+      "name": "Flip Draft Flag"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fc527cef-c13e-49c3-be89-1ce3620ba041",
               "name": "workflowId",
               "value": "={{ $('Receive Project Details').first().json.workflowId }}",
               "type": "string"
             },
             {
-              "id": "96f13c05-83a8-4cb5-a2ab-9a1c513677f1",
-              "name": "wordpressId",
-              "value": "={{ $('Receive Project Details').first().json.wordpressId }}",
-              "type": "string"
-            },
-            {
-              "id": "c9e011fa-f499-48a6-9aab-08abbf1d715c",
+              "id": "964ba455-feeb-4b52-a8dc-23e44bda72a5",
               "name": "name",
               "value": "={{ $('Receive Project Details').first().json.name }}",
               "type": "string"
             },
             {
-              "id": "6de98747-8eef-4fe2-8cd1-932497ac0069",
+              "id": "85c00fc0-4982-4230-a8e0-6a7571bf96d3",
               "name": "lastUpdatedAt",
               "value": "={{ $('Receive Project Details').first().json.lastUpdatedAt }}",
               "type": "string"
             },
             {
-              "id": "4277fe0c-fb86-4b53-baf3-b2324ab936e2",
+              "id": "dbe4c5d9-7a37-48c5-9377-54c9ab4d3866",
+              "name": "slug",
+              "value": "={{ $('Receive Project Details').first().json.slug }}",
+              "type": "string"
+            },
+            {
+              "id": "097e00d2-35e1-4ecd-b809-03d8c44e5010",
               "name": "status",
               "value": "unpublished",
               "type": "string"
+            },
+            {
+              "id": "1842aa35-4963-419e-87a5-c12c4c6d80bf",
+              "name": "files",
+              "value": "={{ $json.files || [] }}",
+              "type": "array"
             }
           ]
         },
@@ -99,48 +189,30 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.5,
       "position": [
-        448,
+        768,
         64
       ],
-      "id": "5031e6a0-736e-4521-a91f-2a7c41fbe883",
+      "id": "2bf7f26e-05cb-482c-9799-0ceabf2d4160",
       "name": "Build Unpublished Result"
-    },
-    {
-      "parameters": {
-        "workflowInputs": {
-          "values": [
-            {
-              "name": "workflowId"
-            },
-            {
-              "name": "wordpressId"
-            },
-            {
-              "name": "name"
-            },
-            {
-              "name": "lastUpdatedAt"
-            }
-          ]
-        }
-      },
-      "type": "n8n-nodes-base.executeWorkflowTrigger",
-      "typeVersion": 1.3,
-      "position": [
-        -336,
-        48
-      ],
-      "id": "8d114f58-facb-45ce-88cd-001ab0b971fc",
-      "name": "Receive Project Details"
     }
   ],
-  "pinData": {},
   "connections": {
-    "Is Page Saved": {
+    "Receive Project Details": {
       "main": [
         [
           {
-            "node": "Hide WordPress Page",
+            "node": "Has Slug",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Slug": {
+      "main": [
+        [
+          {
+            "node": "Build File Paths",
             "type": "main",
             "index": 0
           }
@@ -154,18 +226,29 @@
         ]
       ]
     },
-    "Receive Project Details": {
+    "Build File Paths": {
       "main": [
         [
           {
-            "node": "Is Page Saved",
+            "node": "Read Existing Files",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Hide WordPress Page": {
+    "Read Existing Files": {
+      "main": [
+        [
+          {
+            "node": "Flip Draft Flag",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Flip Draft Flag": {
       "main": [
         [
           {
@@ -177,19 +260,11 @@
       ]
     }
   },
-  "active": false,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate",
     "timeSavedMode": "fixed",
-    "errorWorkflow": "C9D5fDko5sYOnguc",
     "callerPolicy": "workflowsFromSameOwner",
-    "availableInMCP": false
-  },
-  "nodeGroups": [],
-  "tags": [
-    {
-      "name": "Portfolio Part"
-    }
-  ]
+    "availableInMCP": true
+  }
 }
