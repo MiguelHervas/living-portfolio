@@ -14,6 +14,7 @@ Pages about automations go stale the moment the automation changes. This keeps t
 
 1. **Sync** runs every 6 hours, or by hand. It lists every workflow tagged `Portfolio` and compares it with a table of what is already published. Every project is new, unchanged, changed or removed.
 2. A project can call sub-workflows, up to three levels deep. Tag those `Portfolio Part` and they are read as part of the project. The page then shows the whole machine as one diagram.
+   Some projects have several workflows that start on their own and never call each other. Give each of them the same tag `Project: <name>`, next to `Portfolio` or `Portfolio Part`, and they become one page called `<name>`. At least one needs `Portfolio`.
 3. **Process Project** reads the workflows, keeps only a short list of safe facts (the fact sheet), and sends them through the safety check.
 4. **Safety Check** has two layers. Fixed patterns remove keys, tokens, passwords and email addresses. Then a reviewing model with no tools lists personal or confidential text that patterns cannot see, and that text is removed.
 5. A writing model describes the project in your voice, using samples of your own writing. Its answer is checked against length limits and real node names. A second model translates it to Spanish.
@@ -65,12 +66,14 @@ Pages about automations go stale the moment the automation changes. This keeps t
    - Process Project, `Prepare Writer Input`: `ALLOWED_GITHUB_ACCOUNTS` (`YOUR_GITHUB_OWNER`).
    - Process Project, `Write Project Page`: the author name in the prompt. Safety Check has the same name in the reviewer prompt.
    - The content folder `src/content/automations/` is written in Sync (`Collect Files`), Process Project (`Build Page Files`) and Unpublish (`Build File Paths`). Change all three together if your site differs.
-6. Create the tags `Portfolio` and `Portfolio Part`. Tag Process Project, Unpublish, Safety Check and Read Repository Files with `Portfolio Part`. Safety Check also carries `Portfolio`, because it is a project of its own.
+6. Create the tags `Portfolio` and `Portfolio Part`. Tag Process Project, Unpublish, Safety Check and Read Repository Files with `Portfolio Part`. Safety Check also carries `Portfolio`, because it is a project of its own. To group several workflows into one project, add a `Project: <name>` tag to each.
 7. Publish the workflows.
 8. Set the branch in `Set Target Repository` to a test branch. Tag one workflow `Portfolio` and run Sync by hand. Pages are written with `draft: false`, so check the commit before you point it at your real branch.
 
 ## Good to know
 
+- Grouping workflows that already have pages creates a new page under the group's name and turns the old ones into drafts. Add your own redirects.
+- Removing a workflow from a group may not rewrite the page until another member is saved.
 - Every save of a workflow counts as a change, so a long editing session means more rewrites and more model calls.
 - The tone is set in the writer prompt in Process Project. Change it to taste.
 - `Prepare Writer Input` still reads a `GitHub: https://github.com/name/repository` line from sticky notes, but `Build Page Files` no longer uses it, so pages have no code link yet.
