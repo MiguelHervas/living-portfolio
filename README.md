@@ -73,7 +73,8 @@ Pages about automations go stale the moment the automation changes. This keeps t
 ## Good to know
 
 - Grouping workflows that already have pages creates a new page under the group's name and turns the old ones into drafts. Add your own redirects.
-- Removing a workflow from a group may not rewrite the page until another member is saved.
+- Adding, removing or moving a workflow rewrites the pages of the projects it touches. Removing the last `Portfolio` member of a group turns its page into a draft. Sync stores each project's workflow identifiers in the `members` column to see this.
+- Removing the only `Portfolio` workflow of the whole instance unpublishes nothing: Sync stops when it finds no project.
 - Every save of a workflow counts as a change, so a long editing session means more rewrites and more model calls.
 - The tone is set in the writer prompt in Process Project. Change it to taste.
 - `Prepare Writer Input` still reads a `GitHub: https://github.com/name/repository` line from sticky notes, but `Build Page Files` no longer uses it, so pages have no code link yet.

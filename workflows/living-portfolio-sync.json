@@ -93,6 +93,12 @@
               "name": "slug",
               "value": "={{ $json.slug }}",
               "type": "string"
+            },
+            {
+              "id": "c4b7a1e2-5d90-4f37-8b6a-2e9d4c1f7a03",
+              "name": "members",
+              "value": "={{ $json.members }}",
+              "type": "string"
             }
           ]
         },
@@ -574,7 +580,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Collect Files\n// Mode: Run Once for All Items\n// Input: one item per project from Combine Project Results:\n//   { workflowId, name, lastUpdatedAt, slug, status, files }\n// Output: ONE item with\n//   files:     every file of every project, in one list (for the single commit)\n//   fileCount: how many files there are, so an IF node can skip the commit when it is 0\n//   results:   one small record per project (for the table, written after the commit)\n\nconst ALLOWED_STATUSES = ['prepared', 'unpublished', 'blocked'];\nconst ALLOWED_FOLDER = 'src/content/automations/';\n\nconst files = [];\nconst results = [];\nconst seenPaths = {};\n\nfor (const item of $input.all()) {\n  const project = item.json;\n\n  if (!ALLOWED_STATUSES.includes(project.status)) {\n    throw new Error('Collect Files: unknown status \"' + project.status + '\" for ' + project.workflowId);\n  }\n\n  const projectFiles = project.files || [];\n\n  // A prepared project must bring files and a slug, or it would be marked as published with nothing on the site\n  if (project.status === 'prepared') {\n    if (projectFiles.length === 0) {\n      throw new Error('Collect Files: prepared project without files: ' + project.workflowId);\n    }\n    if (!project.slug) {\n      throw new Error('Collect Files: prepared project without slug: ' + project.workflowId);\n    }\n  }\n\n  for (const file of projectFiles) {\n    // Only the content folder of the website is allowed\n    if (typeof file.path !== 'string' || !file.path.startsWith(ALLOWED_FOLDER) || file.path.includes('..')) {\n      throw new Error('Collect Files: path not allowed: ' + file.path);\n    }\n    if (typeof file.content !== 'string' || file.content === '') {\n      throw new Error('Collect Files: empty content for ' + file.path);\n    }\n    // Two projects writing the same file means a slug collision: stop instead of overwriting\n    if (seenPaths[file.path] === true) {\n      throw new Error('Collect Files: two projects write the same file: ' + file.path);\n    }\n    seenPaths[file.path] = true;\n\n    files.push({ path: file.path, content: file.content });\n  }\n\n  results.push({\n    workflowId: project.workflowId,\n    name: project.name,\n    lastUpdatedAt: project.lastUpdatedAt,\n    slug: project.slug,\n    status: project.status,\n  });\n}\n\nreturn [{ json: { files: files, fileCount: files.length, results: results } }];"
+        "jsCode": "// Collect Files\n// Mode: Run Once for All Items\n// Input: one item per project from Combine Project Results:\n//   { workflowId, name, lastUpdatedAt, slug, status, files }\n// Output: ONE item with\n//   files:     every file of every project, in one list (for the single commit)\n//   fileCount: how many files there are, so an IF node can skip the commit when it is 0\n//   results:   one small record per project (for the table, written after the commit)\n\nconst ALLOWED_STATUSES = ['prepared', 'unpublished', 'blocked'];\nconst ALLOWED_FOLDER = 'src/content/automations/';\n\nconst files = [];\nconst results = [];\nconst seenPaths = {};\n\n// A new project can take over the address of one that is being retired\n// (for example, a workflow becomes a group with the same name). The new page wins.\nconst preparedPaths = {};\nfor (const item of $input.all()) {\n  if (item.json.status === 'prepared') {\n    for (const file of item.json.files || []) {\n      preparedPaths[file.path] = true;\n    }\n  }\n}\n\nfor (const item of $input.all()) {\n  const project = item.json;\n\n  if (!ALLOWED_STATUSES.includes(project.status)) {\n    throw new Error('Collect Files: unknown status \"' + project.status + '\" for ' + project.workflowId);\n  }\n\n  const projectFiles = project.files || [];\n\n  // A prepared project must bring files and a slug, or it would be marked as published with nothing on the site\n  if (project.status === 'prepared') {\n    if (projectFiles.length === 0) {\n      throw new Error('Collect Files: prepared project without files: ' + project.workflowId);\n    }\n    if (!project.slug) {\n      throw new Error('Collect Files: prepared project without slug: ' + project.workflowId);\n    }\n  }\n\n  for (const file of projectFiles) {\n    // Only the content folder of the website is allowed\n    if (typeof file.path !== 'string' || !file.path.startsWith(ALLOWED_FOLDER) || file.path.includes('..')) {\n      throw new Error('Collect Files: path not allowed: ' + file.path);\n    }\n    if (typeof file.content !== 'string' || file.content === '') {\n      throw new Error('Collect Files: empty content for ' + file.path);\n    }\n    if (project.status === 'unpublished' && preparedPaths[file.path] === true) {\n      continue;\n    }\n    // Two projects writing the same file means a slug collision: stop instead of overwriting\n    if (seenPaths[file.path] === true) {\n      throw new Error('Collect Files: two projects write the same file: ' + file.path);\n    }\n    seenPaths[file.path] = true;\n\n    files.push({ path: file.path, content: file.content });\n  }\n\n  results.push({\n    workflowId: project.workflowId,\n    name: project.name,\n    lastUpdatedAt: project.lastUpdatedAt,\n    slug: project.slug,\n    status: project.status,\n  });\n}\n\nreturn [{ json: { files: files, fileCount: files.length, results: results } }];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -745,7 +751,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Prepare Rows To Save\n// Runs after the commit succeeded (Confirm Commit), or straight after Has Files\n// when there was nothing to commit (only blocked projects, or pages already hidden).\n// Output: one item per project, ready for the table.\n\nconst results = $('Collect Files').first().json.results;\n\nconst rows = [];\nfor (const project of results) {\n  // \"prepared\" means the files were made; after the commit they are published\n  let status = project.status;\n  if (status === 'prepared') {\n    status = 'published';\n  }\n\n  rows.push({\n    json: {\n      workflowId: project.workflowId,\n      name: project.name,\n      lastUpdatedAt: project.lastUpdatedAt,\n      slug: project.slug,\n      status: status,\n    },\n  });\n}\n\nreturn rows;"
+        "jsCode": "// Prepare Rows To Save\n// Runs after the commit succeeded (Confirm Commit), or straight after Has Files\n// when there was nothing to commit (only blocked projects, or pages already hidden).\n// Output: one item per project, ready for the table.\n\nconst results = $('Collect Files').first().json.results;\n\n// The workflows that make up each live project, so the next run can see a change\nconst members = {};\nfor (const item of $('List Members').all()) {\n  members[item.json.workflowId] = item.json.members;\n}\n\nconst rows = [];\nfor (const project of results) {\n  // \"prepared\" means the files were made; after the commit they are published\n  let status = project.status;\n  if (status === 'prepared') {\n    status = 'published';\n  }\n\n  rows.push({\n    json: {\n      workflowId: project.workflowId,\n      name: project.name,\n      lastUpdatedAt: project.lastUpdatedAt,\n      slug: project.slug,\n      status: status,\n      members: members[project.workflowId] || '',\n    },\n  });\n}\n\nreturn rows;"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -780,7 +786,8 @@
             "slug": "={{ $json.slug }}",
             "lastUpdatedAt": "={{ $json.lastUpdatedAt }}",
             "name": "={{ $json.name }}",
-            "workflowId": "={{ $json.workflowId }}"
+            "workflowId": "={{ $json.workflowId }}",
+            "members": "={{ $json.members }}"
           },
           "matchingColumns": [],
           "schema": [
@@ -833,6 +840,16 @@
               "type": "string",
               "readOnly": false,
               "removed": false
+            },
+            {
+              "id": "members",
+              "displayName": "members",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
             }
           ],
           "attemptToConvertTypes": false,
@@ -848,6 +865,30 @@
       ],
       "id": "448e5ef7-4126-4383-880b-c73454d0d2cb",
       "name": "Save Rows"
+    },
+    {
+      "id": "fc91b1e2-3d45-468f-ac0e-7b42355bcf5f",
+      "name": "List Members",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        784,
+        -96
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6f0e2f4a-1c3d-4a8b-9a52-7d1e5b0c9f11",
+              "name": "members",
+              "type": "string",
+              "value": "={{ [$json.workflowId, ...$json.partIds.split(',')].filter(id => id && !id.startsWith('project:')).sort().join(',') }}"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      }
     }
   ],
   "connections": {
@@ -1020,17 +1061,6 @@
         ]
       ]
     },
-    "Find Workflow Families": {
-      "main": [
-        [
-          {
-            "node": "Compare Live vs Table",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Start Every Six Hours": {
       "main": [
         [
@@ -1184,6 +1214,28 @@
         [
           {
             "node": "Save Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Workflow Families": {
+      "main": [
+        [
+          {
+            "node": "List Members",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List Members": {
+      "main": [
+        [
+          {
+            "node": "Compare Live vs Table",
             "type": "main",
             "index": 0
           }

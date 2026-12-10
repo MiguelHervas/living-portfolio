@@ -20,6 +20,10 @@
     {
       "name": "slug",
       "type": "string"
+    },
+    {
+      "name": "members",
+      "type": "string"
     }
   ]
 }
