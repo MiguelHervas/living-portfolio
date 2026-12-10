@@ -1,4 +1,4 @@
-# Living Portfolio
+# ![Living Portfolio](docs/header.webp)
 
 An n8n automation that keeps the automation pages of a static website up to date by itself.
 
@@ -79,6 +79,10 @@ Pages about automations go stale the moment the automation changes. This keeps t
 ## About the files in this repository
 
 `workflows/` and `data-tables/` are exported from the running n8n instance, which is the source of truth. Identifiers, credential values, pinned data and personal values are removed (owner, repository and email address become placeholders), and data tables hold only their column definitions. Settings are the ones the workflow has now. Change the workflows in n8n, not in these files.
+
+## About
+
+Built by [Miguel Hervás](https://github.com/MiguelHervas). The longer story, with a diagram, is [on my website](https://miguelhervas.es/automations/living-portfolio-sync/).
 
 ## Licence
 
