@@ -39,28 +39,6 @@
       "typeVersion": 1,
       "position": [
         1120,
-        -144
-      ],
-      "id": "4ee0c014-d7d8-4cfd-a184-4f8be74a5fed",
-      "name": "NEW"
-    },
-    {
-      "parameters": {},
-      "type": "n8n-nodes-base.noOp",
-      "typeVersion": 1,
-      "position": [
-        1120,
-        240
-      ],
-      "id": "ff82f9f2-37c9-4573-b2e6-78b55efd8906",
-      "name": "UPDATE"
-    },
-    {
-      "parameters": {},
-      "type": "n8n-nodes-base.noOp",
-      "typeVersion": 1,
-      "position": [
-        1120,
         48
       ],
       "id": "504727cb-3d4b-4bc0-985e-1f5489ce9004",
@@ -126,7 +104,7 @@
         "resolve": "mix",
         "exceptWhenMix": "slug",
         "options": {
-          "skipFields": "slug,partIds"
+          "skipFields": "slug,partIds,versions,frozen"
         }
       },
       "type": "n8n-nodes-base.compareDatasets",
@@ -523,7 +501,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Find Workflow Families\n// Mode: Run Once for All Items\n// Input: the workflows tagged \"Portfolio\" AND the workflows tagged \"Portfolio Part\",\n//        as one list (the output of Combine Workflow List).\n//\n// A project is one workflow tagged \"Portfolio\", unless it also has a tag\n// \"Project: <name>\". All the workflows that share that tag are ONE project, even\n// when they never call each other (they have their own triggers, or share tables).\n//\n// For every project this finds its family: the sub-workflows it\n// calls, directly or through other sub-workflows, that are tagged \"Portfolio Part\".\n// It also finds the newest update date in the family, so editing a sub-workflow\n// makes the project count as changed.\n//\n// Rule of this node: a sub-workflow is only followed if it is tagged \"Portfolio Part\".\n// An untagged sub-workflow is never opened and never listed.\n// Only five plain values leave this node. Nothing else from the workflows is passed on.\n\nconst PROJECT_TAG = 'Portfolio';\nconst PART_TAG = 'Portfolio Part';\nconst GROUP_PREFIX = 'Project: ';\nconst MAX_DEPTH = 3; // a project, its parts, their parts, and their parts\nconst EXECUTE_WORKFLOW_TYPE = 'n8n-nodes-base.executeWorkflow';\n\nfunction tagNames(workflow) {\n  return (workflow.tags || []).map((tag) => (typeof tag === 'string' ? tag : (tag && tag.name) || ''));\n}\n\nfunction hasTag(workflow, tagName) {\n  return tagNames(workflow).includes(tagName);\n}\n\n// The name of the project this workflow belongs to, or an empty text\nfunction groupName(workflow) {\n  const tag = tagNames(workflow).find((name) => name.startsWith(GROUP_PREFIX));\n  return tag ? tag.slice(GROUP_PREFIX.length).trim() : '';\n}\n\n// A stable key for a named project, so that its members can change\nfunction groupKey(name) {\n  return 'project:' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');\n}\n\n// Reads the identifier of the workflow that an \"Execute Workflow\" node calls.\n// Returns an empty text when it cannot be known for sure (for example, when it is\n// calculated by an expression, or loaded from a file or a web address).\nfunction readCalledWorkflowId(node) {\n  const params = node.parameters || {};\n\n  if (params.source !== undefined && params.source !== 'database') {\n    return '';\n  }\n\n  let value = params.workflowId;\n  if (value && typeof value === 'object') {\n    value = value.value;\n  }\n  if (typeof value !== 'string' || value === '' || value.startsWith('=')) {\n    return '';\n  }\n  return value;\n}\n\nfunction findCalledWorkflowIds(workflow) {\n  const ids = [];\n  for (const node of workflow.nodes || []) {\n    if (node.type !== EXECUTE_WORKFLOW_TYPE) {\n      continue;\n    }\n    const calledId = readCalledWorkflowId(node);\n    if (calledId !== '' && !ids.includes(calledId)) {\n      ids.push(calledId);\n    }\n  }\n  return ids;\n}\n\nfunction toTime(text) {\n  const time = new Date(text).getTime();\n  if (Number.isNaN(time)) {\n    return 0;\n  }\n  return time;\n}\n\n// 1. Put every workflow in a lookup by identifier (the same workflow can arrive twice)\nconst workflowsById = {};\nfor (const item of $input.all()) {\n  const workflow = item.json;\n  if (typeof workflow.id === 'string' && workflow.id !== '') {\n    workflowsById[workflow.id] = workflow;\n  }\n}\n\n// 2. Decide which workflows start each project\nconst projects = {};\nconst allWorkflows = Object.values(workflowsById);\nfor (const workflow of allWorkflows) {\n  if (!hasTag(workflow, PROJECT_TAG)) {\n    continue;\n  }\n  const group = groupName(workflow);\n  const key = group ? groupKey(group) : workflow.id;\n  if (projects[key]) {\n    continue;\n  }\n\n  // Members of a named project: first the ones tagged \"Portfolio\", then the rest,\n  // oldest first. The first member leads the page.\n  let members = [workflow];\n  if (group) {\n    members = allWorkflows\n      .filter((other) => groupKey(groupName(other)) === key)\n      .sort((a, b) =>\n        Number(hasTag(b, PROJECT_TAG)) - Number(hasTag(a, PROJECT_TAG)) ||\n        toTime(a.createdAt) - toTime(b.createdAt) ||\n        a.id.localeCompare(b.id));\n  }\n  projects[key] = { name: group || workflow.name, isGroup: group !== '', members: members };\n}\n\n// 3. For every project, walk through its family\nconst results = [];\nfor (const [key, project] of Object.entries(projects)) {\n  const visited = {};\n  const partIds = [];\n  let newestText = '';\n  let newestTime = -1;\n\n  function include(member) {\n    visited[member.id] = true;\n    if (toTime(member.updatedAt) > newestTime) {\n      newestTime = toTime(member.updatedAt);\n      newestText = member.updatedAt;\n    }\n  }\n\n  for (const member of project.members) {\n    include(member);\n    // A named project lists all its members. A single workflow is not its own part.\n    if (project.isGroup) {\n      partIds.push(member.id);\n    }\n  }\n\n  // Each round looks at one level of the family\n  let currentLevel = project.members;\n  for (let depth = 1; depth <= MAX_DEPTH; depth++) {\n    const nextLevel = [];\n\n    for (const parent of currentLevel) {\n      for (const childId of findCalledWorkflowIds(parent)) {\n        const child = workflowsById[childId];\n        if (visited[childId] === true || !child || !hasTag(child, PART_TAG)) {\n          continue;\n        }\n        include(child);\n        partIds.push(childId);\n        nextLevel.push(child);\n      }\n    }\n\n    currentLevel = nextLevel;\n  }\n\n  results.push({\n    json: {\n      workflowId: key,\n      name: project.name,\n      lastUpdatedAt: newestText,\n      slug: '', // the live side has no slug yet; the table holds it for existing projects\n      partIds: partIds.join(',')\n    }\n  });\n}\n\nreturn results;"
+        "jsCode": "// Find Workflow Families\n// Mode: Run Once for All Items\n// Input: the workflows tagged \"Portfolio\" AND the workflows tagged \"Portfolio Part\",\n//        as one list (the output of Combine Workflow List).\n//\n// A project is one workflow tagged \"Portfolio\", unless it also has a tag\n// \"Project: <name>\". All the workflows that share that tag are ONE project, even\n// when they never call each other (they have their own triggers, or share tables).\n//\n// For every project this finds its family: the sub-workflows it\n// calls, directly or through other sub-workflows, that are tagged \"Portfolio Part\".\n// It also finds the newest update date in the family, so editing a sub-workflow\n// makes the project count as changed.\n//\n// Only PUBLISHED versions are read. Draft edits do not change \"versions\" or\n// \"lastUpdatedAt\", so saving a workflow never rewrites a page. A project with a member\n// that has no published version is marked \"frozen\": it is neither written nor removed.\n// Names and tags are not versioned by n8n, so they apply at once.\n//\n// Rule of this node: a sub-workflow is only followed if it is tagged \"Portfolio Part\".\n// An untagged sub-workflow is never opened and never listed.\n// Only plain values leave this node. Nothing else from the workflows is passed on.\n\nconst PROJECT_TAG = 'Portfolio';\nconst PART_TAG = 'Portfolio Part';\nconst GROUP_PREFIX = 'Project: ';\nconst MAX_DEPTH = 3; // a project, its parts, their parts, and their parts\nconst EXECUTE_WORKFLOW_TYPE = 'n8n-nodes-base.executeWorkflow';\n\nfunction tagNames(workflow) {\n  return (workflow.tags || []).map((tag) => (typeof tag === 'string' ? tag : (tag && tag.name) || ''));\n}\n\nfunction hasTag(workflow, tagName) {\n  return tagNames(workflow).includes(tagName);\n}\n\n// The name of the project this workflow belongs to, or an empty text\nfunction groupName(workflow) {\n  const tag = tagNames(workflow).find((name) => name.startsWith(GROUP_PREFIX));\n  return tag ? tag.slice(GROUP_PREFIX.length).trim() : '';\n}\n\n// A stable key for a named project, so that its members can change\nfunction groupKey(name) {\n  return 'project:' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');\n}\n\n// Reads the identifier of the workflow that an \"Execute Workflow\" node calls.\n// Returns an empty text when it cannot be known for sure (for example, when it is\n// calculated by an expression, or loaded from a file or a web address).\nfunction readCalledWorkflowId(node) {\n  const params = node.parameters || {};\n\n  if (params.source !== undefined && params.source !== 'database') {\n    return '';\n  }\n\n  let value = params.workflowId;\n  if (value && typeof value === 'object') {\n    value = value.value;\n  }\n  if (typeof value !== 'string' || value === '' || value.startsWith('=')) {\n    return '';\n  }\n  return value;\n}\n\nfunction findCalledWorkflowIds(workflow) {\n  const ids = [];\n  const published = workflow.activeVersion;\n  for (const node of (published && published.nodes) || []) {\n    if (node.type !== EXECUTE_WORKFLOW_TYPE) {\n      continue;\n    }\n    const calledId = readCalledWorkflowId(node);\n    if (calledId !== '' && !ids.includes(calledId)) {\n      ids.push(calledId);\n    }\n  }\n  return ids;\n}\n\nfunction toTime(text) {\n  const time = new Date(text).getTime();\n  if (Number.isNaN(time)) {\n    return 0;\n  }\n  return time;\n}\n\n// 1. Put every workflow in a lookup by identifier (the same workflow can arrive twice)\nconst workflowsById = {};\nfor (const item of $input.all()) {\n  const workflow = item.json;\n  if (typeof workflow.id === 'string' && workflow.id !== '') {\n    workflowsById[workflow.id] = workflow;\n  }\n}\n\n// 2. Decide which workflows start each project\nconst projects = {};\nconst allWorkflows = Object.values(workflowsById);\nfor (const workflow of allWorkflows) {\n  if (!hasTag(workflow, PROJECT_TAG)) {\n    continue;\n  }\n  const group = groupName(workflow);\n  const key = group ? groupKey(group) : workflow.id;\n  if (projects[key]) {\n    continue;\n  }\n\n  // Members of a named project: first the ones tagged \"Portfolio\", then the rest,\n  // oldest first. The first member leads the page.\n  let members = [workflow];\n  if (group) {\n    members = allWorkflows\n      .filter((other) => groupKey(groupName(other)) === key)\n      .sort((a, b) =>\n        Number(hasTag(b, PROJECT_TAG)) - Number(hasTag(a, PROJECT_TAG)) ||\n        toTime(a.createdAt) - toTime(b.createdAt) ||\n        a.id.localeCompare(b.id));\n  }\n  projects[key] = { name: group || workflow.name, isGroup: group !== '', members: members };\n}\n\n// 3. For every project, walk through its family\nconst results = [];\nfor (const [key, project] of Object.entries(projects)) {\n  const visited = {};\n  const partIds = [];\n  let newestText = '';\n  let newestTime = -1;\n  const versions = [];\n  let frozen = false;\n\n  function include(member) {\n    visited[member.id] = true;\n    const published = member.activeVersion;\n    if (!published) {\n      frozen = true;\n      versions.push(member.id);\n      return;\n    }\n    versions.push(member.id + '@' + published.versionId);\n    if (toTime(published.createdAt) > newestTime) {\n      newestTime = toTime(published.createdAt);\n      newestText = published.createdAt;\n    }\n  }\n\n  for (const member of project.members) {\n    include(member);\n    // A named project lists all its members. A single workflow is not its own part.\n    if (project.isGroup) {\n      partIds.push(member.id);\n    }\n  }\n\n  // Each round looks at one level of the family\n  let currentLevel = project.members;\n  for (let depth = 1; depth <= MAX_DEPTH; depth++) {\n    const nextLevel = [];\n\n    for (const parent of currentLevel) {\n      for (const childId of findCalledWorkflowIds(parent)) {\n        const child = workflowsById[childId];\n        if (visited[childId] === true || !child || !hasTag(child, PART_TAG)) {\n          continue;\n        }\n        include(child);\n        partIds.push(childId);\n        nextLevel.push(child);\n      }\n    }\n\n    currentLevel = nextLevel;\n  }\n\n  results.push({\n    json: {\n      workflowId: key,\n      name: project.name,\n      lastUpdatedAt: newestText,\n      slug: '', // the live side has no slug yet; the table holds it for existing projects\n      partIds: partIds.join(','),\n      versions: versions.sort().join(','),\n      frozen: frozen\n    }\n  });\n}\n\nreturn results;"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -864,7 +842,8 @@
         240
       ],
       "id": "448e5ef7-4126-4383-880b-c73454d0d2cb",
-      "name": "Save Rows"
+      "name": "Save Rows",
+      "disabled": false
     },
     {
       "id": "fc91b1e2-3d45-468f-ac0e-7b42355bcf5f",
@@ -882,11 +861,79 @@
               "id": "6f0e2f4a-1c3d-4a8b-9a52-7d1e5b0c9f11",
               "name": "members",
               "type": "string",
-              "value": "={{ [$json.workflowId, ...$json.partIds.split(',')].filter(id => id && !id.startsWith('project:')).sort().join(',') }}"
+              "value": "={{ $json.versions }}"
             }
           ]
         },
         "includeOtherFields": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "d5fb2a26-a1d8-4573-a57f-cd7739b2e1a1",
+      "name": "NEW",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        1120,
+        -144
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "new-not-frozen",
+              "leftValue": "={{ $json.frozen }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "475cadbd-df68-4aba-8e68-77dd4c91572e",
+      "name": "UPDATE",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        1120,
+        240
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "update-not-frozen",
+              "leftValue": "={{ $json.frozen }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
         "options": {}
       }
     }
@@ -897,33 +944,6 @@
         [
           {
             "node": "Combine Workflow List",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "NEW": {
-      "main": [
-        [
-          {
-            "node": "Create Project Page",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "KEEP": {
-      "main": [
-        []
-      ]
-    },
-    "UPDATE": {
-      "main": [
-        [
-          {
-            "node": "Update Project Page",
             "type": "main",
             "index": 0
           }
@@ -1236,6 +1256,28 @@
         [
           {
             "node": "Compare Live vs Table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "NEW": {
+      "main": [
+        [
+          {
+            "node": "Create Project Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "UPDATE": {
+      "main": [
+        [
+          {
+            "node": "Update Project Page",
             "type": "main",
             "index": 0
           }

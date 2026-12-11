@@ -2,21 +2,21 @@
 
 An n8n automation that keeps the automation pages of a static website up to date by itself.
 
-You tag a workflow with `Portfolio`. A few hours later there is a bilingual page about it in your site repository, with diagrams, written in your voice. Change the workflow and the page is rewritten. Remove the tag and the page goes back to draft.
+You tag a workflow with `Portfolio`. A few hours later there is a bilingual page about it in your site repository, with diagrams, written in your voice. Publish a new version of the workflow and the page is rewritten. Saved drafts are ignored. Remove the tag and the page goes back to draft.
 
 There is no human step in the normal flow.
 
 ## Why
 
-Pages about automations go stale the moment the automation changes. This keeps them in step with the workflows that are actually running, so the portfolio describes what exists and not what existed last month.
+Pages about automations go stale the moment the automation changes. This keeps them in step with the published versions, the ones that are actually running, so the portfolio describes what exists and not what existed last month.
 
 ## How it works
 
-1. **Sync** runs every 6 hours, or by hand. It lists every workflow tagged `Portfolio` and compares it with a table of what is already published. Every project is new, unchanged, changed or removed.
+1. **Sync** runs every 6 hours, or by hand. It lists every workflow tagged `Portfolio` and compares its published version with a table of what is already on the site. Every project is new, unchanged, changed or removed. Only published versions are read, here and in Process Project.
 2. A project can call sub-workflows, up to three levels deep. Tag those `Portfolio Part` and they are read as part of the project. The page then shows the whole machine as one diagram.
    Some projects have several workflows that start on their own and never call each other. Give each of them the same tag `Project: <name>`, next to `Portfolio` or `Portfolio Part`, and they become one page called `<name>`. At least one needs `Portfolio`.
 3. **Process Project** reads the workflows, keeps only a short list of safe facts (the fact sheet), and sends them through the safety check.
-4. **Safety Check** has two layers. Fixed patterns remove keys, tokens, passwords and email addresses. Then a reviewing model with no tools lists personal or confidential text that patterns cannot see, and that text is removed.
+4. **Safety Check** has two layers. Fixed patterns remove keys, tokens, passwords and email addresses. Then the free text is cut into numbered pieces, a reviewing model with no tools returns the numbers of the pieces with personal or confidential content, and code removes them.
 5. A writing model describes the project in your voice, using samples of your own writing. Its answer is checked against length limits and real node names. A second model translates it to Spanish.
 6. Process Project returns three files per project: an English page, a Spanish page and a diagram. Both pages are marked `authorship: ai-drafted`.
 7. Sync puts the files of the whole run in **one commit** to the target branch of your site repository. Only after the commit succeeds does it save the results in the table.
@@ -75,7 +75,9 @@ Pages about automations go stale the moment the automation changes. This keeps t
 - Grouping workflows that already have pages creates a new page under the group's name and turns the old ones into drafts. Add your own redirects.
 - Adding, removing or moving a workflow rewrites the pages of the projects it touches. Removing the last `Portfolio` member of a group turns its page into a draft. Sync stores each project's workflow identifiers in the `members` column to see this.
 - Removing the only `Portfolio` workflow of the whole instance unpublishes nothing: Sync stops when it finds no project.
-- Every save of a workflow counts as a change, so a long editing session means more rewrites and more model calls.
+- A change counts only when you publish it. Saving a draft does nothing. Publishing an older version again counts as a change.
+- A project with a workflow that is tagged but not published is frozen: no new page, no rewrite, no removal. Its existing page stays. To retire a page, remove the tag.
+- n8n does not version names and tags (nor settings), so changes to those apply at once.
 - The tone is set in the writer prompt in Process Project. Change it to taste.
 - `Prepare Writer Input` still reads a `GitHub: https://github.com/name/repository` line from sticky notes, but `Build Page Files` no longer uses it, so pages have no code link yet.
 - The input schemas in Sync still list a removed `wordpressId` field. It is a leftover of the WordPress version and does nothing.
