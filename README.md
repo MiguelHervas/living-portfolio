@@ -22,7 +22,7 @@ Pages about automations go stale the moment the automation changes. This keeps t
 7. Sync puts the files of the whole run in **one commit** to the target branch of your site repository. Only after the commit succeeds does it save the results in the table.
 8. **Unpublish** sets `draft: true` in the pages of a project that lost its tag.
 9. **Read Repository Files** reads existing pages from the repository, so Unpublish can edit them.
-10. **Notify Error** emails you when a workflow fails.
+10. **Notify Error** sends you an email and a Telegram message when a workflow fails.
 
 | Workflow | Role | Tag |
 |----------|------|-----|
@@ -31,7 +31,7 @@ Pages about automations go stale the moment the automation changes. This keeps t
 | `workflows/living-portfolio-unpublish.json` | Turns pages into drafts | `Portfolio Part` |
 | `workflows/utility-safety-check.json` | Removes secrets and personal data | `Portfolio Part` (and `Portfolio`) |
 | `workflows/utility-read-repository-files.json` | Reads files through the GitHub API | `Portfolio Part` |
-| `workflows/utility-notify-error.json` | Emails failures | none |
+| `workflows/utility-notify-error.json` | Reports failures by email and Telegram | none |
 
 ## Security rules
 
@@ -52,7 +52,7 @@ Pages about automations go stale the moment the automation changes. This keeps t
 ## Setup
 
 1. Import the six files from `workflows/`.
-2. Create the two Data Tables described in `data-tables/` (each file holds the table name and its columns). Add a few rows of your own writing to the writing samples table. Never put real records in anything you publish.
+2. Create the three Data Tables described in `data-tables/` (each file holds the table name and its columns). Add a few rows of your own writing to the writing samples table. In `TelegramIds`, add one row with `name` = `telegram_Id` and `value` = your Telegram chat id. Never put real records in anything you publish.
 3. Create the credentials listed above. The workflows ask for them by these names: `n8n account`, `GitHub API`, `OpenAI account`, `Gmail account`.
 4. Imports cannot carry over links between workflows or tables. Choose them again:
    - Sync: `Create Project Page` and `Update Project Page` call Process Project. `Unpublish Project Page` calls Unpublish. `Get Table Rows` and `Save Rows` use `Living Portfolio Publicated Workflows`.
@@ -60,7 +60,7 @@ Pages about automations go stale the moment the automation changes. This keeps t
    - Unpublish: `Read Existing Files` calls Read Repository Files.
    - In the settings of Sync, Process Project, Unpublish, Read Repository Files and Safety Check, set `Utility - Notify Error` as the error workflow.
 5. Replace the personal values:
-   - Notify Error, `Send Failure Email`: change `YOUR_EMAIL_ADDRESS` to your address.
+   - Notify Error, `Send Failure Email`: change `YOUR_EMAIL_ADDRESS` to your address. `Send Failure Telegram Message` needs a Telegram bot credential, and `Get Telegram Id` uses `TelegramIds`.
    - Sync, `Set Target Repository`: `YOUR_GITHUB_OWNER`, `YOUR_SITE_REPOSITORY` and the branch.
    - Read Repository Files, `Build Read Query`: the constants `OWNER` (`YOUR_GITHUB_OWNER`), `REPOSITORY` (`YOUR_SITE_REPOSITORY`) and `BRANCH`.
    - Process Project, `Prepare Writer Input`: `ALLOWED_GITHUB_ACCOUNTS` (`YOUR_GITHUB_OWNER`).
@@ -75,6 +75,7 @@ Pages about automations go stale the moment the automation changes. This keeps t
 - Grouping workflows that already have pages creates a new page under the group's name and turns the old ones into drafts. Add your own redirects.
 - Adding, removing or moving a workflow rewrites the pages of the projects it touches. Removing the last `Portfolio` member of a group turns its page into a draft. Sync stores each project's workflow identifiers in the `members` column to see this.
 - Removing the only `Portfolio` workflow of the whole instance unpublishes nothing: Sync stops when it finds no project.
+- A rewritten page keeps its `publishedAt`. `updatedAt` is the day of the rewrite.
 - A change counts only when you publish it. Saving a draft does nothing. Publishing an older version again counts as a change.
 - A project with a workflow that is tagged but not published is frozen: no new page, no rewrite, no removal. Its existing page stays. To retire a page, remove the tag.
 - n8n does not version names and tags (nor settings), so changes to those apply at once.

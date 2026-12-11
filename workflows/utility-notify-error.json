@@ -6,7 +6,7 @@
       "type": "n8n-nodes-base.errorTrigger",
       "typeVersion": 1,
       "position": [
-        0,
+        16,
         0
       ],
       "id": "627ea909-1997-419b-9942-ea8e2f710470",
@@ -15,16 +15,16 @@
     {
       "parameters": {
         "sendTo": "YOUR_EMAIL_ADDRESS",
-        "subject": "=={{ 'Failed: ' + $json.workflow.name }}",
+        "subject": "={{ $json.subject }}",
         "emailType": "text",
-        "message": "=Workflow: {{ $json.workflow.name }} Failed node: {{ $json.execution.lastNodeExecuted }} Message: {{ $json.execution.error.message }} Open the run: {{ $json.execution.url }}",
+        "message": "={{ $json.text }}",
         "options": {}
       },
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.2,
       "position": [
-        176,
-        0
+        448,
+        -112
       ],
       "id": "c08869eb-d49c-49d0-8f01-f94f7ee1fbcb",
       "name": "Send Failure Email",
@@ -32,15 +32,108 @@
         "gmailOAuth2": {
           "name": "Gmail account"
         }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list",
+          "cachedResultName": "TelegramIds"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "name",
+              "keyValue": "telegram_Id"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        112
+      ],
+      "id": "f12c576d-de8c-4ce1-922b-0b669c2e9fb6",
+      "name": "Get Telegram Id",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.value }}",
+        "text": "={{ $('Describe Failure').first().json.telegram }}",
+        "additionalFields": {
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        672,
+        112
+      ],
+      "id": "cd9cb5af-67c5-4b53-8fac-f759be80cc7f",
+      "name": "Send Failure Telegram Message",
+      "credentials": {
+        "telegramApi": {
+          "name": "n8n_errores"
+        }
+      },
+      "retryOnFail": true
+    },
+    {
+      "id": "0c263ca8-b5a0-41bf-8148-9513979d730d",
+      "name": "Describe Failure",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        208,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Describe Failure\n// Turns what the Error Trigger gives into plain text for both messages.\n// A failure during a run arrives in \"execution\". A failure of a trigger arrives in\n// \"trigger\" and has no run to open.\n\nconst MAX_MESSAGE = 1000; // Telegram refuses messages over 4096 characters\n\nconst data = $input.first().json;\nconst name = (data.workflow && data.workflow.name) || 'unknown workflow';\nconst execution = data.execution || {};\nconst error = execution.error || (data.trigger && data.trigger.error) || {};\nconst failedNode = execution.lastNodeExecuted || (error.node && error.node.name) || 'trigger';\nconst message = String(error.message || 'No error message').slice(0, MAX_MESSAGE);\n\nconst text = [\n  'Workflow: ' + name,\n  'Failed node: ' + failedNode,\n  'Message: ' + message,\n  'Open the run: ' + (execution.url || 'not saved'),\n].join('\\n\\n');\n\n// Telegram reads the message as HTML, so these three characters must be escaped\nconst telegram = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\n\nreturn [{ json: { subject: 'Failed: ' + name, text: text, telegram: telegram } }];"
       }
     }
   ],
   "connections": {
+    "Get Telegram Id": {
+      "main": [
+        [
+          {
+            "node": "Send Failure Telegram Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
     "Receive Failure": {
       "main": [
         [
           {
+            "node": "Describe Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Describe Failure": {
+      "main": [
+        [
+          {
             "node": "Send Failure Email",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get Telegram Id",
             "type": "main",
             "index": 0
           }

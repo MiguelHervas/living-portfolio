@@ -438,7 +438,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.5,
       "position": [
-        3696,
+        4144,
         -528
       ],
       "id": "77fa57da-98c8-4548-b07f-9f80ddde55b8",
@@ -506,6 +506,61 @@
       ],
       "id": "69144b33-026e-4aa5-b30e-d655ab1a13c5",
       "name": "Parse Translation Output"
+    },
+    {
+      "id": "53a7d901-3901-4dd6-af94-df3c818bbc60",
+      "name": "Read Published Page",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        3696,
+        -528
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list",
+          "cachedResultName": "Utility - Read Repository Files"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "paths": "={{ $json.files[0].path }}"
+          },
+          "matchingColumns": [
+            "paths"
+          ],
+          "schema": [
+            {
+              "id": "paths",
+              "displayName": "paths",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "e4c4a10c-b94a-452e-ab48-df5ea0597180",
+      "name": "Keep Publication Date",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3920,
+        -528
+      ],
+      "parameters": {
+        "jsCode": "// Keep Publication Date\n// A rewritten page keeps the date it was first published. Only updatedAt moves.\n// Input: the current page of the website, from Utility - Read Repository Files.\n\nconst result = $('Build Page Files').first().json;\nconst current = $input.first().json;\nconst today = new Date().toISOString().slice(0, 10);\n\nlet publishedAt = today;\nif (current.exists === true) {\n  const match = String(current.content).match(/^publishedAt:\\s*[\"']?(\\d{4}-\\d{2}-\\d{2})/m);\n  if (!match) {\n    throw new Error('Keep Publication Date: no publishedAt in ' + current.path);\n  }\n  publishedAt = match[1];\n}\n\n// The first match of each pattern is the frontmatter line\nconst files = result.files.map(file => {\n  if (!file.path.endsWith('.md')) return file;\n  const content = file.content\n    .replace(/^publishedAt: .*$/m, 'publishedAt: ' + publishedAt)\n    .replace(/^updatedAt: .*$/m, 'updatedAt: ' + today);\n  return { path: file.path, content: content };\n});\n\nreturn [{ json: { ...result, files: files } }];\n"
+      }
     }
   ],
   "connections": {
@@ -688,17 +743,6 @@
         ]
       ]
     },
-    "Build Page Files": {
-      "main": [
-        [
-          {
-            "node": "Build Prepared Result",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Translate Project Page": {
       "main": [
         [
@@ -727,6 +771,39 @@
           {
             "node": "Translate Project Page",
             "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Page Files": {
+      "main": [
+        [
+          {
+            "node": "Read Published Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Published Page": {
+      "main": [
+        [
+          {
+            "node": "Keep Publication Date",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep Publication Date": {
+      "main": [
+        [
+          {
+            "node": "Build Prepared Result",
+            "type": "main",
             "index": 0
           }
         ]

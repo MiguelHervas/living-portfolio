@@ -1,0 +1,13 @@
+{
+  "name": "TelegramIds",
+  "columns": [
+    {
+      "name": "name",
+      "type": "string"
+    },
+    {
+      "name": "value",
+      "type": "string"
+    }
+  ]
+}
